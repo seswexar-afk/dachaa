@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ДАЧА - Мир секса</title>
+    <style>
+        :root {
+            --badoo-purple: #6e26eb;
+            --badoo-light: #f3f3f6;
+            --dark: #23232e;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--badoo-light);
+            margin: 0;
+            padding: 0;
+            color: var(--dark);
+        }
+
+        header {
+            background-color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-weight: bold;
+            font-size: 24px;
+            color: var(--badoo-purple);
+            text-transform: uppercase;
+        }
+
+        .admin-btn {
+            background: var(--badoo-purple);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-img {
+            width: 100%;
+            height: 350px;
+            object-fit: cover;
+            background-color: #ddd;
+        }
+
+        .card-info {
+            padding: 15px;
+        }
+
+        .card-name {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .card-desc {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        /* Modal Styles */
+        #admin-panel, #login-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            margin-bottom: 15px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+
+        .save-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .close-btn {
+            background: #ccc;
+            margin-top: 10px;
+        }
+
+        .edit-row {
+            border-bottom: 1px solid #eee;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">ДАЧА</div>
+    <div style="font-size: 14px; color: #666;">окунись в прекрасный мир секса</div>
+    <button class="admin-btn" onclick="showLogin()">Личный кабинет</button>
+</header>
+
+<div class="container" id="profile-container">
+    </div>
+
+<div id="login-modal">
+    <div class="modal-content">
+        <h3>Вход в кабинет</h3>
+        <input type="text" id="login" placeholder="Логин">
+        <input type="password" id="pass" placeholder="Пароль">
+        <button class="save-btn" onclick="checkLogin()">Войти</button>
+        <button class="save-btn close-btn" onclick="hideModals()">Закрыть</button>
+    </div>
+</div>
+
+<div id="admin-panel">
+    <div class="modal-content">
+        <h3>Редактировать анкеты</h3>
+        <div id="edit-fields"></div>
+        <button class="save-btn" onclick="saveChanges()">Сохранить всё</button>
+        <button class="save-btn close-btn" onclick="hideModals()">Закрыть</button>
+    </div>
+</div>
+
+<script>
+    // Начальные данные
+    let profiles = [
+        {
+            id: 0,
+            name: "Кирилл",
+            age: "21",
+            img: "https://allwebs.ru/image/IMG-5168.daBonL",
+            desc: "Страстный доминантный папочка дачи. Всегда готов остудить ваше траханье и стать вашим повелителем ночи. Поможет вам понять ваши возможности и глубину вашего горла."
+        },
+        {
+            id: 1,
+            name: "Поля",
+            age: "",
+            img: "https://allwebs.ru/image/IMG-5165.daBUXX",
+            desc: "Прекрасная пошлая малышка, которая покорится вам, отдаваясь пылким чувствам. Будет казаться невинной, но в постели вас ждет буря страсти. Свирепа и накинется на вас, словно дикая кошка на добычу и на десерт поглотит все ваши печали."
+        },
+        {
+            id: 2,
+            name: "Алина",
+            age: "",
+            img: "https://allwebs.ru/image/IMG-5163.da9RL7",
+            desc: "Актриса ПХ, наша гордость с великолепной большой душой и грудью. Сможет вас развлечь интеллектуальной беседой во время любовного процесса. Получает удовольствие от петтинга и легких шлепков."
+        },
+        {
+            id: 3,
+            name: "Арина",
+            age: "",
+            img: "https://allwebs.ru/image/IMG-5167.daBYyw",
+            desc: "Прекрасная девочка, способная вас удивить своим глубоким горлом. Её главный козырь это ее техника самых сложных минетов, которые вы никогда не забудете. Напоследок научит вас делать слаймы и оставит незабываемый след губ на вашем достоинстве."
+        }
+    ];
+
+    function renderProfiles() {
+        const container = document.getElementById('profile-container');
+        container.innerHTML = '';
+        profiles.forEach(p => {
+            container.innerHTML += `
+                <div class="card">
+                    <img src="${p.img}" class="card-img" alt="${p.name}">
+                    <div class="card-info">
+                        <div class="card-name">${p.name}${p.age ? ', ' + p.age : ''}</div>
+                        <div class="card-desc">${p.desc}</div>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    function showLogin() {
+        document.getElementById('login-modal').style.display = 'flex';
+    }
+
+    function hideModals() {
+        document.getElementById('login-modal').style.display = 'none';
+        document.getElementById('admin-panel').style.display = 'none';
+    }
+
+    function checkLogin() {
+        const l = document.getElementById('login').value;
+        const p = document.getElementById('pass').value;
+        if(l === '11' && p === '11') {
+            document.getElementById('login-modal').style.display = 'none';
+            showAdmin();
+        } else {
+            alert('Неверный логин или пароль');
+        }
+    }
+
+    function showAdmin() {
+        const adminPanel = document.getElementById('admin-panel');
+        const fields = document.getElementById('edit-fields');
+        fields.innerHTML = '';
+        
+        profiles.forEach((p, index) => {
+            fields.innerHTML += `
+                <div class="edit-row">
+                    <label>Анкета: ${p.name}</label>
+                    <input type="text" id="name-${index}" value="${p.name}" placeholder="Имя">
+                    <input type="text" id="age-${index}" value="${p.age}" placeholder="Возраст (оставьте пустым, если не нужен)">
+                    <input type="text" id="img-${index}" value="${p.img}" placeholder="Ссылка на фото">
+                    <textarea id="desc-${index}" rows="3">${p.desc}</textarea>
+                </div>
+            `;
+        });
+        
+        adminPanel.style.display = 'flex';
+    }
+
+    function saveChanges() {
+        profiles.forEach((p, index) => {
+            p.name = document.getElementById(`name-${index}`).value;
+            p.age = document.getElementById(`age-${index}`).value;
+            p.img = document.getElementById(`img-${index}`).value;
+            p.desc = document.getElementById(`desc-${index}`).value;
+        });
+        renderProfiles();
+        hideModals();
+    }
+
+    // Инициализация
+    renderProfiles();
+</script>
+
+</body>
+</html>
